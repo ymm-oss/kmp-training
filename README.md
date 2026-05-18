@@ -90,8 +90,11 @@ cd YOUR_REPO_NAME
 [GitHub CLI (gh)](https://cli.github.com/) をインストールし、手順 2 で clone したディレクトリで実行します。
 
 ```bash
-./scripts/setup_issues.sh
+./scripts/import_issues.sh
 ```
+
+> **課題本文を直したとき（作成・保守者向け）**  
+> `docs/issues/*.md` を更新したら、**Import Issues の再実行ではなく Update Issues** を使ってください（Actions の **Update Issues** または `./scripts/update_issues.sh`）。既存 Issue のタイトル・本文が Markdown と同期されます。詳細は [docs/issues/README.md](./docs/issues/README.md) を参照してください。
 
 ---
 

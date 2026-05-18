@@ -1,7 +1,7 @@
 name: Import Issues
 
 on:
-  workflow_dispatch: # GitHubのActionsタブから手動で実行可能
+  workflow_dispatch:
 
 jobs:
   import-issues:
@@ -10,29 +10,8 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Create Issues from docs/issues/
+
+      - name: Import Issues from docs/issues/
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # ファイル名でソートして順次作成 (issue1, issue2, ...)
-          files=$(ls docs/issues/issue*.md | sort -V)
-          
-          for file in $files; do
-            echo "Creating issue from $file"
-            
-            # 1行目の '#' タイトルを抽出
-            title=$(grep -m 1 "^# " "$file" | sed 's/^# //')
-            if [ -z "$title" ]; then
-              title=$(basename "$file")
-            fi
-            
-            # 本文は1行目のタイトル行を除く（Issue タイトルと重複しないようにする）
-            body_file=$(mktemp)
-            tail -n +2 "$file" > "$body_file"
-            gh issue create --title "$title" --body-file "$body_file"
-            rm -f "$body_file"
-            
-            # API制限対策
-            sleep 1
-          done
+        run: ./scripts/import_issues.sh

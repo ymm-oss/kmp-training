@@ -64,7 +64,8 @@
 > **注**: テンプレートブランチは今後追加予定です。現時点では `main` の `composeApp` 構成で Issue #1 から開始します。ルート選択（CMP / KMP）は Issue #1 で行います。
 
 ### GitHub Actions の活用
-* **Issue 自動生成**: Android 研修同様、リポジトリ作成時に Issue を一括生成。
+* **Issue 初回作成**（[Import Issues](../.github/workflows/import_issues.yml)）: `docs/issues/*.md` から一括作成。各 Issue に `issue-source-*` ラベルを付与。
+* **Issue 更新**（[Update Issues](../.github/workflows/update_issues.yml)）: Markdown 変更後、ラベル（またはタイトル一致）で既存 Issue の本文・タイトルを上書き。重複作成を避ける。
 * **CI チェック**: Android ビルド、iOS ビルド（macOS runner 必要）の自動実行による PR 検証。
 
 ---

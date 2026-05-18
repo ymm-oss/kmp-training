@@ -2,7 +2,12 @@
 
 > **読者**: このファイルは **研修を作成・保守する人** 向けです。受講者向けの課題本文には含めません。
 
-研修課題は `docs/issues/issue*.md` から GitHub Issues へ一括登録します（[Import Issues ワークフロー](../../.github/workflows/import_issues.yml) または `scripts/setup_issues.sh`）。
+研修課題は `docs/issues/issue*.md` から GitHub Issues へ同期します。
+
+| 操作 | ワークフロー / スクリプト | 用途 |
+| :--- | :--- | :--- |
+| **初回作成** | [Import Issues](../../.github/workflows/import_issues.yml) / `./scripts/import_issues.sh`（`setup_issues.sh` も可） | まだ Issue が無いとき |
+| **本文の更新** | [Update Issues](../../.github/workflows/update_issues.yml) / `./scripts/update_issues.sh` | Markdown を直したあと、既存 Issue に反映 |
 
 ## Issue 本文に書かないもの
 
@@ -29,7 +34,8 @@
 | Import ワークフロー | 既存のまま（全 `issue*.md` を登録） | ルート入力・ファイル一覧の分岐が必要 |
 | メンテナンス | 要件・ヒントの共通部分を 1 箇所に書ける | #4 / #5 が 2 倍になり、差分同期が大変 |
 | GitHub 上の見え方 | 両ルートが見えるが、表で「どちらをやるか」明示 | 不要なルートが Issue に出ない |
-| 再 Import | 重複 Issue に注意（初回のみ実行が前提） | 同左 |
+| 再 Import | Import は **ラベル付き Issue が既にあるとスキップ**（重複しない） | 同左 |
+| Markdown 変更後 | **Update Issues** でタイトル・本文を上書き（推奨） | 手動編集のみ |
 
 ルート別ファイル方式は、**組織で CMP / Native UI を完全に分けて配布したい** 場合に検討してください。その場合は例えば次のようにします。
 
@@ -56,4 +62,14 @@ docs/issues/kmp/issue4_ui_android.md
 
 ## Issue 本文の先頭行
 
-1 行目は `# Issue #N: タイトル` 形式。Import 時に GitHub Issue のタイトルになり、**本文からは除外**されます。
+1 行目は `# Issue #N: タイトル` 形式。Import / Update 時に GitHub Issue のタイトルになり、**本文からは除外**されます。
+
+## Import / Update の対応付け
+
+各 `issue*.md` には GitHub ラベル **`issue-source-<ファイル名（.md 除く）>`** が付きます（例: `issue2_network.md` → `issue-source-issue2_network`）。
+
+- **Import Issues**: 上記ラベルの Issue が **無い** ファイルだけ新規作成する。
+- **Update Issues**: ラベルで Issue を特定し **タイトル・本文を上書き**する。ラベルが無い既存 Issue は **タイトル一致** で探し、見つかればラベルを付与してから更新する。
+- Import を誤って二重実行しても、ラベル付き Issue がある限り **重複は増えない**。
+- 古い Import 分でラベルが無い Issue がある場合は、一度 **Update Issues** を実行するとラベルが付き、以降は安定して更新できる。
+- ローカルで更新のみ試す場合: `CREATE_MISSING=true ./scripts/update_issues.sh` で、未作成分だけ追加作成できる。
