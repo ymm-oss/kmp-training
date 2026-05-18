@@ -6,6 +6,93 @@
 > **現在、研修課題の方針およびカリキュラムは検討中（WIP）です。**
 > 具体的な設計構想については、[docs/kmp_cmp_training_design.md](./docs/kmp_cmp_training_design.md) を参照してください。
 
+## 研修を始める前に
+
+**上流の研修用リポジトリ（例: `https://github.com/h-ideura/kmp-training`）を、そのまま clone して作業する想定ではありません。**  
+先に **ご自身の GitHub アカウント上にコピー** を作成し、**そちらを clone** して研修を進めてください。  
+組織から別の URL が案内されている場合は、そちらを上流リポジトリとして読み替えてください。
+
+### 1. 自分用リポジトリを作成する
+
+#### 方法 A: テンプレートから作成（推奨）
+
+上流リポジトリが GitHub の **Template repository** として公開されている場合は、この方法を使います（[Android 研修](https://github.com/ymm-oss/android-training-template) と同じ手順です）。
+
+1. ブラウザで上流リポジトリを開く（例: `https://github.com/h-ideura/kmp-training`）。
+2. 画面上部の **Use this template** → **Create a new repository** を選ぶ。
+3. **Owner** に自分のアカウント（または指定の Organization）を選び、**Repository name** を入力する（例: `kmp-training-tanaka`）。
+4. **Visibility**（Public / Private）は組織の指示に従う。
+5. **Include all branches** は **チェックしない**（`main` のみで開始します）。
+6. **Create repository** をクリックする。
+
+> **Use this template** が表示されない場合は、上流で Template が未有効か、権限がありません。**方法 B（Fork）** を使うか、メンターに確認してください。
+
+GitHub CLI で作成する場合（上流が Template のとき）:
+
+```bash
+gh repo create YOUR_REPO_NAME \
+  --template h-ideura/kmp-training \
+  --public \
+  --clone
+cd YOUR_REPO_NAME
+```
+
+`--public` / `--private` は組織の指示に合わせて変更してください。`h-ideura/kmp-training` は組織が案内した上流の `owner/repo` に置き換えてください。
+
+#### 方法 B: Fork する
+
+テンプレートが使えない場合、または組織の指示で Fork する場合です。
+
+1. ブラウザで上流リポジトリを開く。
+2. 右上の **Fork** をクリックする。
+3. **Owner** に自分のアカウントを選び、**Create fork** をクリックする。
+
+GitHub CLI で Fork と clone をまとめて行う場合:
+
+```bash
+gh repo fork https://github.com/h-ideura/kmp-training --clone=true
+cd kmp-training
+```
+
+`cd` 先のディレクトリ名は、Fork 後のリポジトリ名に合わせてください。
+
+### 2. ローカルに clone する
+
+方法 A で **Create repository** だけ行った場合は、GitHub 上に表示される **自分のリポジトリ URL** で clone します（`YOUR_GITHUB_USER` / `YOUR_REPO_NAME` は自分のものに置き換え）。
+
+```bash
+git clone https://github.com/YOUR_GITHUB_USER/YOUR_REPO_NAME.git
+cd YOUR_REPO_NAME
+```
+
+SSH を使う場合:
+
+```bash
+git clone git@github.com:YOUR_GITHUB_USER/YOUR_REPO_NAME.git
+cd YOUR_REPO_NAME
+```
+
+以降の `git push`・Pull Request・GitHub Actions は、**常にこの自分用リポジトリ** に対して行います。
+
+### 3. 課題 (Issue) をインポートする
+
+自分用リポジトリの GitHub 上で、次のいずれかの方法で Issue を一括作成します。
+
+#### 方法 1: GitHub Actions（推奨）
+
+1. 自分用リポジトリの **Actions** タブを開く。
+2. 左メニューから **Import Issues** を選ぶ。
+3. **Run workflow** をクリックして実行する。
+4. 完了後、**Issues** タブに課題が作成されていることを確認する。
+
+#### 方法 2: ローカルでスクリプトを実行
+
+[GitHub CLI (gh)](https://cli.github.com/) をインストールし、手順 2 で clone したディレクトリで実行します。
+
+```bash
+./scripts/setup_issues.sh
+```
+
 ---
 
 ## 研修の概要
@@ -58,32 +145,16 @@ Issue #1 で、次の **どちらか一方** を選んで進めます（両方�
 
 用語がわからない場合は [docs/glossary.md](./docs/glossary.md) を参照してください。
 
-## 課題 (Issue) の準備
-研修を進めるための課題（Issue）を各自のリポジトリに作成する必要があります。
-以下のいずれかの方法で Issue をインポートしてください。
+## ローカルでのビルド・実行
 
-### 方法1: GitHub Actions を使用する（推奨）
-1. 本リポジトリをコピー（Template から作成など）した後、GitHub 上の **Actions** タブを開きます。
-2. 左側のメニューから **Import Issues** を選択します。
-3. **Run workflow** ボタンをクリックして実行します。
-4. 数分待つと、**Issues** タブに課題が一括作成されます。
+clone した自分用リポジトリのルートで実行します。
 
-### 方法2: ローカルでスクリプトを実行する
-[GitHub CLI (gh)](https://cli.github.com/) がインストールされている場合は、以下のコマンドで一括作成できます。
-
-```bash
-./scripts/setup_issues.sh
-```
-
-### Android アプリの実行
+### Android アプリ
 
 ```bash
 ./gradlew :composeApp:assembleDebug
 ```
 
-### iOS アプリの実行
-- Xcode で `/iosApp` ディレクトリを開いて実行、または Android Studio の実行構成を使用してください。
+### iOS アプリ
 
----
-
-詳細な学習ロードマップは [設計構想案](./docs/kmp_cmp_training_design.md) にて更新していきます。
+- Xcode で `/iosApp` ディレクトリを開いて実行する、または Android Studio の実行構成を使用する。
