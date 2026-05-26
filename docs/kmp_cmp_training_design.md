@@ -61,7 +61,7 @@
 * `template/api-sample`: 実装負担を減らすための、API 通信周りのボイラープレート。
 
 受講者は研修開始時に、自分の進みたいルートのテンプレートブランチを `main` にマージして開始します。  
-> **注**: テンプレートブランチは今後追加予定です。現時点では `main` の `composeApp` 構成で Issue #1 から開始します。ルート選択（CMP / KMP）は Issue #1 で行います。
+> **注**: テンプレートブランチは今後追加予定です。現時点では `main` の `composeApp`（共有）+ `androidApp` / `desktopApp` / `iosApp`（各エントリポイント）構成（AGP 9 対応）で Issue #1 から開始します。ルート選択（CMP / KMP）は Issue #1 で行います。
 
 ### GitHub Actions の活用
 * **Issue 初回作成**（[Import Issues](../.github/workflows/import_issues.yml)）: `docs/issues/*.md` から一括作成。各 Issue に `issue-source-*` ラベルを付与。

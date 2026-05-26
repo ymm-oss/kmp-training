@@ -28,10 +28,10 @@ fun `天気取得成功時に Success 状態になる`() = runTest {
 ```
 
 ## コマンド
-- 共通テストなど: `./gradlew :composeApp:cleanAllTests :composeApp:allTests`
-- Android のユニットテストのみ: `./gradlew :composeApp:testDebugUnitTest`
+- **共通ロジック（`commonTest`）**: `./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest`
+- **全ターゲットのテスト**: `./gradlew :composeApp:cleanAllTests :composeApp:allTests`（JVM + iOS など。時間がかかります）
 
-> 利用可能なタスクは環境により異なります。`./gradlew tasks` で `composeApp` 関連の test タスクを確認してください。
+> AGP 9 移行後、`testDebugUnitTest` は使えません。`commonTest` のテストは **`jvmTest`** で実行してください。`./gradlew :composeApp:tasks --group=verification` で利用可能なタスクを確認できます。
 
 ## ヒント
 - **Mock ライブラリ**: KMP では JVM 向け Mockito がそのまま使えないことが多いです。研修では **手動 Fake**（Issue #7 拡張または `commonTest` 内定義）を推奨します。

@@ -71,7 +71,7 @@ isProd=false
 コマンドで一時的に上書きする例:
 
 ```bash
-./gradlew :composeApp:assembleDebug -PisProd=true
+./gradlew :androidApp:assembleDebug -PisProd=true
 ```
 
 ### 2. BuildKonfig の導入

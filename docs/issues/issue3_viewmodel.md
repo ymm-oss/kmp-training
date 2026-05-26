@@ -136,7 +136,7 @@ class WeatherViewModelTest {
 テスト実行例:
 
 ```bash
-./gradlew :composeApp:cleanTestDebugUnitTest :composeApp:testDebugUnitTest
+./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest
 ```
 
 ## ヒント

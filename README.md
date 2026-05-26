@@ -142,8 +142,10 @@ Issue #1 で、次の **どちらか一方** を選んで進めます（両方�
 - Android Studio Panda 4 | 2025.3.4 およびそれ以上
 
 ## プロジェクト構成
-- `/composeApp`: アプリモジュール（`commonMain` / `androidMain` / `iosMain` など）。
-- `/iosApp`: iOS アプリのエントリポイント（Swift / SwiftUI）。
+- `/composeApp`: **共有 KMP ライブラリ**（`commonMain` / `androidMain` / `iosMain` / `jvmMain`）。ロジック・UI・`expect`/`actual` を置く。
+- `/androidApp`: Android アプリのエントリポイント（`MainActivity` など）。
+- `/desktopApp`: デスクトップ（JVM）アプリのエントリポイント（`main()`）。
+- `/iosApp`: iOS アプリのエントリポイント（Swift / SwiftUI）。Kotlin 側は `composeApp` の `MainViewController` を呼び出す。
 - `/server`: 研修用の Mock 天気 API（ローカル起動）。
 
 用語がわからない場合は [docs/glossary.md](./docs/glossary.md) を参照してください。
@@ -155,7 +157,21 @@ clone した自分用リポジトリのルートで実行します。
 ### Android アプリ
 
 ```bash
-./gradlew :composeApp:assembleDebug
+./gradlew :androidApp:assembleDebug
+```
+
+Android Studio の実行構成は **`androidApp`** を選んでください。
+
+### デスクトップ（JVM）
+
+```bash
+./gradlew :desktopApp:run
+```
+
+### 共通テスト（`commonTest`）
+
+```bash
+./gradlew :composeApp:jvmTest
 ```
 
 ### iOS アプリ
