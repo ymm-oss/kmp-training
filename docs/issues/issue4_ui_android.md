@@ -69,7 +69,7 @@ Issue #3 では学習のため **最小限の UiState を指定** しました�
 
 ### ルート: CMP
 - [ ] `composeApp/src/commonMain/` 内で `@Composable` 関数を作成し、**前半で決めた `WeatherUiState`** に沿って画面を実装する。
-- [ ] `composeApp` の Android 実行構成で、画面が正しく表示されることを確認する。
+- [ ] **`androidApp`** の実行構成で、画面が正しく表示されることを確認する。
 
 ### ルート: Native UI
 - [ ] `composeApp/src/androidMain/` で Jetpack Compose を使って画面を実装する。

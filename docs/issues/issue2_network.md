@@ -139,7 +139,7 @@ fun App() {
 
 #### 別の置き場所（参考）
 
-`MainActivity.onCreate` 内で `lifecycleScope.launch { ... }` から Repository を呼んでも構いません。
+`androidApp` の `MainActivity.onCreate` 内で `lifecycleScope.launch { ... }` から Repository を呼んでも構いません。
 
 3. 取得結果（またはエラー）が **Logcat** に出ていることを確認する。`WeatherTraining` で検索し、`location` や `temperature` が期待どおりか見る。
 
@@ -196,8 +196,10 @@ class WeatherRepositoryTest {
 テスト実行例:
 
 ```bash
-./gradlew :composeApp:cleanTestDebugUnitTest :composeApp:testDebugUnitTest
+./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest
 ```
+
+> `commonTest` のテストは JVM ターゲット（`jvmTest`）で実行します。Android Studio からは `composeApp` の **jvmTest** 実行構成を使っても構いません。
 
 ## ヒント
 - ブラウザ確認: `http://localhost:8080/weather?lat=35.68&lon=139.76` で Mock API の JSON を直接見られる。

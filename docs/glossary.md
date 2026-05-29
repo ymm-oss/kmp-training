@@ -6,7 +6,10 @@ Android / Kotlin 未経験でも読めるよう、研修 Issue で出てくる�
 | :--- | :--- |
 | **commonMain** | 全プラットフォームで共有する Kotlin コードの置き場（本リポジトリでは `composeApp/src/commonMain/`）。 |
 | **androidMain / iosMain** | 各 OS 専用の Kotlin コード。`expect` の `actual` 実装などを置く。 |
-| **composeApp** | 本リポジトリの **アプリモジュール**（KMP ターゲットと UI / ロジックを含む）。 |
+| **composeApp** | 本リポジトリの **共有 KMP モジュール**（`commonMain` のロジック・UI、各 OS 向け `actual` など）。 |
+| **androidApp** | Android アプリの **エントリポイント** モジュール（`MainActivity` など）。`composeApp` に依存して起動する。 |
+| **desktopApp** | デスクトップ（JVM）アプリの **エントリポイント** モジュール（`main()`）。`composeApp` に依存して起動する。 |
+| **iosApp** | iOS アプリの **エントリポイント**（Xcode プロジェクト）。Kotlin 側は `composeApp` の Framework を呼び出す。 |
 | **ViewModel** | 画面用の状態と操作を保持するクラス。UI から直接 API を呼ばず、ViewModel 経由にする。 |
 | **UI State** | 画面が今どの段階か（読み込み中・成功・エラーなど）を表す型。 |
 | **StateFlow** | 状態の変化を購読できるストリーム。Compose では `collectAsState()` で UI に結びつける。 |

@@ -23,7 +23,7 @@
 
 ## 権限設定のチェックリスト
 
-### Android (`composeApp/src/androidMain/AndroidManifest.xml`)
+### Android (`androidApp/src/main/AndroidManifest.xml`)
 `AndroidManifest.xml` におおよそ次の権限を追加します（API レベルに応じて `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` を選択）。
 
 ```xml
@@ -31,7 +31,7 @@
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 ```
 
-実行時権限（ランタイムパーミッション）のリクエストは、`MainActivity` または位置情報を取得するコードから行います。
+実行時権限（ランタイムパーミッション）のリクエストは、`androidApp` の `MainActivity` または位置情報を取得するコードから行います。
 
 ### iOS (`iosApp/iosApp/Info.plist`)
 次のキーを追加し、ユーザーに表示する説明文を設定します。
