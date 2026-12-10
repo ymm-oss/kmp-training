@@ -14,7 +14,7 @@ KMP (Kotlin Multiplatform) 開発を開始するための **環境構築** を�
 
 > **補足（`server` モジュール）**  
 > リポジトリには研修用の Mock API を提供する `server` モジュールがありますが、**新規モジュールの作成や `server` の実装は課題に含みません**。Issue #2 以降の通信確認のため、ここでは `./gradlew :server:run` で起動できることだけ確認します。  
-> Gradle のマルチモジュール構成そのものは、本 Issue の学習目標には含めません（`:composeApp` は共有コード、`:androidApp` / `:desktopApp` / `iosApp` は各プラットフォームの起動用、`:server` は練習用 Mock API と覚えれば十分です）。
+> Gradle のマルチモジュール構成そのものは、本 Issue の学習目標には含めません（`:composeApp` は共有コード、`:androidApp` / `iosApp` は各プラットフォームの起動用、`:server` は練習用 Mock API と覚えれば十分です）。
 
 ## 学習ルートの選択（Issue #4 / #5 で使用）
 
@@ -37,7 +37,6 @@ UI の作り方は次の **どちらか一方** だけを選びます（両方�
 | `composeApp/src/androidMain/` | Android 向けの Kotlin コード（`expect` の `actual` など） |
 | `composeApp/src/iosMain/` | iOS 向けの Kotlin コード（Swift ではない） |
 | `androidApp/` | Android アプリのエントリ（`MainActivity` など） |
-| `desktopApp/` | デスクトップ（JVM）アプリのエントリ（`main()`） |
 | `iosApp/` | iOS アプリのエントリ（Swift / SwiftUI） |
 | `server/` | 研修用 Mock API（起動のみ。実装は課題外） |
 

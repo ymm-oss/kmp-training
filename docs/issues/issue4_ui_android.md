@@ -76,6 +76,8 @@ Issue #3 では学習のため **最小限の UiState を指定** しました�
 - [ ] `androidApp/src/main/kotlin/org/example/kmp/training/MainActivity.kt` の `setContent { ... }` で、初期テンプレートの `App()` の代わりに作成した Android 向け画面を表示する。
 - [ ] 共通の ViewModel と、前半で設計した `WeatherUiState` を使用して状態を表示する。
 
+> `androidApp/build.gradle.kts` には Compose（Material3 / Foundation / UI）と ViewModel 関連の依存があらかじめ設定されているため、そのまま `androidApp/src/main/kotlin/` に画面を実装できます。
+
 ### 後半の要件（どちらのルートでも共通）
 - **読み込み中**・**成功**・**エラー** の 3 状態が、表示仕様どおり切り替わること。
 - 成功時は、前半で選んだ **A（1 件）または B（リスト）** の内容が表示されていること。

@@ -73,9 +73,166 @@ DB に保存するのは **地点情報だけ** です。天気・予報は保�
 
 - **なぜ Room か**: メモリだけではアプリ終了後に登録地点が消えます。**再起動後も同じ地点の天気を取りに行く**ために、地点情報を DB に残します。
 - **保存と表示の分離**: 登録時は DB へ地点だけ書き込み、表示時は Repository 経由で API 取得する流れにすると分かりやすいです。
-- **公式ドキュメントを参照**: Room KMP の対応状況とセットアップ手順は更新が速いため、[Room の KMP ガイド](https://developer.android.com/kotlin/multiplatform/room) の **最新の stable 手順**に従ってください（Issue 本文ではバージョン番号を固定しません）。
-- **KSP**: `commonMain` と各プラットフォームターゲット向けに KSP の設定が必要です。ビルドエラーが出たら、公式サンプルと `composeApp/build.gradle.kts` を突き合わせてください。
+- **公式ドキュメントを参照**: Room KMP の対応状況とセットアップ手順は更新が速いため、[Room の KMP ガイド](https://developer.android.com/kotlin/multiplatform/room) もあわせて参照してください。
 - **UiState**: `登録地点用` と `現在地用` の状態を分けて持つと UI が整理しやすいです（1 つの sealed class にまとめても構いません）。
+
+<details>
+<summary>コピペ用セットアップ: Gradle（Room / KSP / SQLite Bundled）</summary>
+
+`gradle/libs.versions.toml` に追加する例（最新の安定版は公式ガイドも確認してください）:
+
+```toml
+[versions]
+room = "2.8.5"
+sqlite = "2.7.1"
+ksp = "2.3.15"
+
+[libraries]
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+
+[plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+androidx-room = { id = "androidx.room", version.ref = "room" }
+```
+
+ルート `build.gradle.kts` の `plugins {}` に追加:
+
+```kotlin
+alias(libs.plugins.ksp) apply false
+alias(libs.plugins.androidx.room) apply false
+```
+
+`composeApp/build.gradle.kts` に追加する例:
+
+```kotlin
+plugins {
+    // 既存の plugins に加えて以下を追加
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
+        }
+    }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+}
+```
+
+</details>
+
+<details>
+<summary>コピペ用スニペット: AppDatabase とプラットフォーム別 DatabaseBuilder</summary>
+
+**`commonMain`（Database 定義と共通ビルド関数）**
+
+```kotlin
+import androidx.room.ConstructedBy
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+
+@Database(entities = [SavedLocationEntity::class], version = 1)
+@ConstructedBy(AppDatabaseConstructor::class)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun savedLocationDao(): SavedLocationDao
+}
+
+// KSP が各プラットフォームの actual 実装を自動生成します
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
+    override fun initialize(): AppDatabase
+}
+
+expect fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>
+
+fun createAppDatabase(): AppDatabase {
+    return getDatabaseBuilder()
+        .setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(Dispatchers.IO)
+        .build()
+}
+```
+
+**`androidMain`（Android の `DatabaseBuilder` 例）**
+
+Android では `Context` が必要になるため、アプリ起動時（`Application.onCreate` や `MainActivity.onCreate`）に `applicationContext` を渡して保持するか、Issue #7 の DI（Koin）経由で受け渡します。
+
+```kotlin
+// 例: 起動時に AndroidContextHolder.init(applicationContext) を呼んでおくシンプルな方法
+import android.content.Context
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+object AndroidContextHolder {
+    lateinit var appContext: Context
+        private set
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+}
+
+actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
+    val dbFile = AndroidContextHolder.appContext.getDatabasePath("weather_training.db")
+    return Room.databaseBuilder<AppDatabase>(
+        context = AndroidContextHolder.appContext,
+        name = dbFile.absolutePath,
+    )
+}
+```
+
+**`iosMain`（iOS の `DatabaseBuilder` 例）**
+
+```kotlin
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSUserDomainMask
+
+@OptIn(ExperimentalForeignApi::class)
+actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
+    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSDocumentDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = false,
+        error = null,
+    )
+    val dbFilePath = requireNotNull(documentDirectory?.path) + "/weather_training.db"
+    return Room.databaseBuilder<AppDatabase>(name = dbFilePath)
+}
+```
+
+</details>
+
+<details>
+<summary>補足: BundledSQLiteDriver・@ConstructedBy・schemas/ について（任意・読まなくても進められます）</summary>
+
+- **`BundledSQLiteDriver`**: OS 標準の SQLite に依存せず、Android / iOS 間で同じバージョンの SQLite を使うためのドライバです。`androidx.sqlite:sqlite-bundled` を追加し、`.setDriver(BundledSQLiteDriver())` を設定します。
+- **`@ConstructedBy` と `AppDatabaseConstructor`**: Room KMP では JVM リフレクションが使えないため、`expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase>` を宣言し、KSP に各ターゲット用の生成コードを作らせます（コンパイラから `expect`/`actual` クラスの Beta 警告が出ても動作に問題ありません）。
+- **`schemas/` ディレクトリ**: `room { schemaDirectory("$projectDir/schemas") }` を設定すると、`composeApp/schemas/.../1.json` のようにスキーマ履歴 JSON が生成されます。実務ではマイグレーション検証のために Git 管理するのが一般的ですが、本研修ではどちらでも構いません。
+
+</details>
 
 ## 完了条件
 

@@ -50,9 +50,11 @@
 
 ```json
 {
-  "location": "Tokyo",
+  "location": "Tokyo area",
   "daily": [
-    { "date": "2023-10-27", "low": 15.0, "high": 22.0, "condition": "Cloudy" }
+    { "date": "2023-10-27", "low": 15.0, "high": 22.0, "condition": "Cloudy" },
+    { "date": "2023-10-28", "low": 14.0, "high": 25.0, "condition": "Sunny" },
+    { "date": "2023-10-29", "low": 16.0, "high": 20.0, "condition": "Rainy" }
   ]
 }
 ```
@@ -155,7 +157,16 @@ fun App() {
 
 Mock サーバーを起動せず、**Ktor の `MockEngine`** で HTTP レスポンスを差し替えて Repository を検証できます（Issue #9 の前取り）。
 
-1. `commonTest` に `ktor-client-mock` を追加する（`libs.versions.toml` と `composeApp/build.gradle.kts` の `commonTest.dependencies`）。
+1. `composeApp/build.gradle.kts` の `commonTest.dependencies` に **`ktor-client-mock`** と **`kotlinx-coroutines-test`**（`runTest` 用）を追加する（どちらも `gradle/libs.versions.toml` に定義済みです）。
+
+```kotlin
+commonTest.dependencies {
+    implementation(libs.kotlin.test)
+    implementation(libs.ktor.client.mock)
+    implementation(libs.kotlinx.coroutines.test)
+}
+```
+
 2. `composeApp/src/commonTest/` にテストを追加する。
 
 ```kotlin
@@ -202,15 +213,15 @@ class WeatherRepositoryTest {
 テスト実行例:
 
 ```bash
-./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest
+./gradlew :composeApp:testAndroidHostTest
 ```
 
-> `commonTest` のテストは JVM ターゲット（`jvmTest`）で実行します。Android Studio からは `composeApp` の **jvmTest** 実行構成を使っても構いません。
+> `commonTest` のテストは Android ホストテスト（`testAndroidHostTest`）で実行します（キャッシュを無視して再実行する場合は `--rerun-tasks` を付けてください）。Android Studio からテストクラス横の実行ボタンで実行しても構いません。
 
 ## ヒント
 - ブラウザ確認: `http://localhost:8080/weather?lat=35.68&lon=139.76` で Mock API の JSON を直接見られる。
 - **Ktor Client**: プラットフォームごとにエンジン（Android は `OkHttp`, iOS は `Darwin`）が異なりますが、`commonMain` では共通の API を使います。
-  - **個別指定（仕組みの理解向け）**: `androidMain` に `libs.ktor.client.okhttp`、`iosMain` に `libs.ktor.client.darwin` を追加します（`jvmMain` を使う場合は `libs.ktor.client.okhttp` 等）。
+  - **個別指定（仕組みの理解向け）**: `androidMain` に `libs.ktor.client.okhttp`、`iosMain` に `libs.ktor.client.darwin` を追加します。
   - **一括指定（Ktor 3.6+ 推奨）**: `commonMain.dependencies` に `libs.ktor.client.engine.defaults`（`ktor-client-engine-defaults`）を追加すると、各ターゲットの推奨エンジンが自動選択されます。
 - **Serialization**: データクラスに `@Serializable` を付与し、`HttpClient` に `ContentNegotiation` + `json()` を設定してください。
 - 本番の天気 API（OpenWeatherMap 等）への差し替えは、研修の範囲外（発展課題）です。まずは Mock サーバーで共通ロジックを完成させてください。

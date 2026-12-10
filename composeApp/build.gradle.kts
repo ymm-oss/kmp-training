@@ -18,6 +18,7 @@ kotlin {
         androidResources {
             enable = true
         }
+        withHostTest {}
     }
 
     listOf(
@@ -29,8 +30,6 @@ kotlin {
             isStatic = true
         }
     }
-
-    jvm()
 
     sourceSets {
         commonMain.dependencies {
