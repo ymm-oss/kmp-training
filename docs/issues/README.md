@@ -51,14 +51,14 @@ docs/issues/kmp/issue4_ui_android.md
 
 - 共通課題: `issue{N}_{slug}.md`（例: `issue2_network.md`）
 - ルート分岐は **番号を分けない**（#4 / #5 の 1 ファイル内セクションで表現）
-- 拡張課題: `issue{N}_extension_{slug}.md`（例: `issue7_extension_dev_prod.md`）。Import 時は `sort -V` で本編の直後に並ぶ
+- 拡張課題も **GitHub Issue 番号と課題番号が 1 対 1 で一致するよう通し番号**を振る（例: `issue10_di_extension_dev_prod.md`）。これにより Import 時の `sort -V` で Issue #1〜#10 がそのまま GitHub Issue #1〜#10 と一致する
 
-## Issue #7 と拡張の分担
+## Issue #7 と Issue #10（DI 拡張）の分担
 
 | ファイル | 内容 |
 | :--- | :--- |
 | `issue7_di.md` | Koin 導入、interface + Real、疎結合（Fake / `isProd` なし） |
-| `issue7_extension_dev_prod.md` | Fake、`isProd` による Real/Fake 切り替え（Koin: BuildKonfig、Metro: sourceSets） |
+| `issue10_di_extension_dev_prod.md` | Fake、`isProd` による Real/Fake 切り替え（Koin: BuildKonfig、Metro: sourceSets） |
 
 ## Issue 本文の先頭行
 

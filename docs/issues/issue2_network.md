@@ -19,8 +19,14 @@
 ### 編集するファイル
 | ファイル | 内容 |
 | :--- | :--- |
-| `gradle/libs.versions.toml` | Ktor / Serialization のバージョンとライブラリ定義 |
-| `composeApp/build.gradle.kts` | `commonMain.dependencies { ... }` への追加 |
+| `composeApp/build.gradle.kts` | `plugins {}` への `alias(libs.plugins.kotlinSerialization)` 追加、および `sourceSets` への Ktor / Serialization 依存追加 |
+| `gradle/libs.versions.toml` | Ktor / Serialization の定義は **あらかじめ記載済み** です（追加ライブラリが必要な場合のみ編集） |
+
+> **重要（`kotlinSerialization` プラグイン）**  
+> `@Serializable` を使うには、依存ライブラリ（`libs.kotlinx.serialization.json`）だけでなく、**`composeApp/build.gradle.kts` の `plugins {}` に `alias(libs.plugins.kotlinSerialization)` を追加**する必要があります（ルート `build.gradle.kts` には設定済みです）。
+
+> **補足（Android のネットワーク権限・HTTP 通信）**  
+> 本リポジトリの `androidApp/src/main/AndroidManifest.xml` には、ローカル Mock サーバー（`http://10.0.2.2:8080`）と通信するための `INTERNET` 権限および `android:usesCleartextTraffic="true"` があらかじめ設定されています。iOS 実機等で `localhost` 以外の平文 HTTP に接続する場合は、`iosApp/iosApp/Info.plist` の App Transport Security（`NSAllowsLocalNetworking` 等）の設定も確認してください。
 
 ## Mock API リファレンス
 サーバーの実装は `server/src/main/kotlin/com/example/server/Application.kt` にあります。
@@ -203,7 +209,9 @@ class WeatherRepositoryTest {
 
 ## ヒント
 - ブラウザ確認: `http://localhost:8080/weather?lat=35.68&lon=139.76` で Mock API の JSON を直接見られる。
-- **Ktor Client**: プラットフォームごとにエンジン（Android は `OkHttp`, iOS は `Darwin`）が異なりますが、`commonMain` では共通の API を使います。各 `*Main` の `dependencies` にエンジン用ライブラリを追加する必要がある場合があります。
+- **Ktor Client**: プラットフォームごとにエンジン（Android は `OkHttp`, iOS は `Darwin`）が異なりますが、`commonMain` では共通の API を使います。
+  - **個別指定（仕組みの理解向け）**: `androidMain` に `libs.ktor.client.okhttp`、`iosMain` に `libs.ktor.client.darwin` を追加します（`jvmMain` を使う場合は `libs.ktor.client.okhttp` 等）。
+  - **一括指定（Ktor 3.6+ 推奨）**: `commonMain.dependencies` に `libs.ktor.client.engine.defaults`（`ktor-client-engine-defaults`）を追加すると、各ターゲットの推奨エンジンが自動選択されます。
 - **Serialization**: データクラスに `@Serializable` を付与し、`HttpClient` に `ContentNegotiation` + `json()` を設定してください。
 - 本番の天気 API（OpenWeatherMap 等）への差し替えは、研修の範囲外（発展課題）です。まずは Mock サーバーで共通ロジックを完成させてください。
 

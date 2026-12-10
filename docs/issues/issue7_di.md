@@ -15,12 +15,12 @@ Metro を使う場合は、プロジェクトの公式ドキュメントに従�
 | :--- | :--- |
 | **疎結合** | ViewModel が `WeatherRepository` の **インターフェース** にだけ依存し、Ktor の具体クラスを直接 `new` しない |
 | **生成場所の一元化** | `HttpClient` や Repository の組み立てを DI の定義（Koin モジュール / Metro のグラフなど）にまとめられる |
-| **テスタビリティ** | 後から Fake 実装を差し替えてテストしやすい（→ Issue #7 拡張、#9） |
-| **並行開発** | API や DB の具体実装を差し替えやすい（→ Issue #7 拡張） |
+| **テスタビリティ** | 後から Fake 実装を差し替えてテストしやすい（→ Issue #9、#10） |
+| **並行開発** | API や DB の具体実装を差し替えやすい（→ Issue #10） |
 
 ## 拡張課題について
 
-上記のうち、**実装の差し替え**（Fake や dev / prod 相当の切り替え）を **実際に体験** したい場合は、本 Issue 完了後に **Issue #7 拡張**（`issue7_extension_dev_prod.md`）に取り組んでください。拡張では `gradle.properties` の `isProd` で Real / Fake を切り替えます（**Koin** は BuildKonfig、**Metro** は sourceSets。手順は拡張 Issue を参照）。
+上記のうち、**実装の差し替え**（Fake や dev / prod 相当の切り替え）を **実際に体験** したい場合は、本 Issue 完了後に **Issue #10（DI 拡張）** に取り組んでください。拡張では `gradle.properties` の `isProd` で Real / Fake を切り替えます（**Koin** は BuildKonfig、**Metro** は sourceSets。手順は Issue #10 を参照）。
 
 本 Issue では **DI の導入と疎結合** までを目標にし、Fake や `gradle.properties` の `isProd` 切り替えは扱いません。
 
@@ -52,17 +52,31 @@ startKoin {
 }
 ```
 
-iOS も **同じ `appModule`** を `iosMain` の `startKoin` で読み込みます（詳細は Issue #5 の Koin 初期化を参照）。
+### 起動（iOS 例）
+
+iOS も **同じ `appModule`** を `iosMain` の初期化関数経由で読み込みます。
+
+```kotlin
+// composeApp/src/iosMain/.../KoinInit.kt
+fun initKoin() {
+    startKoin {
+        modules(appModule)
+    }
+}
+```
+
+Swift 側（`iOSApp.swift` の `init()` 等）から `KoinInitKt.initKoin()` を呼び出して初期化します。
 
 > `build.gradle.kts` で定義した変数は、Koin モジュールから **直接は参照できません**。本 Issue では `isProd` による分岐は行いません。
 
 ## ヒント
 - これまで ViewModel 内で `WeatherRepository(...)` と書いていた部分をやめ、**引数で受け取る**形に変えます。
-- `viewModel()` Composable を使う場合は、Koin Compose 連携（`koin-compose`）の利用も検討してください（必須ではありません）。
+- `viewModel()` Composable を使う場合は、Koin Compose 連携（`koin-compose` / `koin-compose-viewmodel`）の利用も検討してください（必須ではありません）。
 - 動作確認は、これまでどおり Mock サーバー起動下で天気が表示されれば十分です。
 
 ## 参考リンク
-- [Kotlin Multiplatform の DI パターン](https://kotlinlang.org/docs/multiplatform/multiplatform-ktor-networking.html)
+- [Koin for Kotlin Multiplatform（公式ドキュメント）](https://insert-koin.io/docs/reference/koin-mp/kmp/)
+- [Metro（Kotlin コンパイラプラグイン DI）](https://zacsweers.github.io/metro/)
 
 ## 完了条件
 - **Koin または Metro** のどちらかで、DI により `WeatherRepository`（Real）と `WeatherViewModel` が解決され、アプリが Issue #6 までと同様に動作すること。

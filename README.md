@@ -2,13 +2,9 @@
 
 本リポジトリは、Kotlin Multiplatform (KMP) および Compose Multiplatform (CMP) を学習するための研修用リポジトリです。
 
-> [!WARNING]
-> **現在、研修課題の方針およびカリキュラムは検討中（WIP）です。**
-> 具体的な設計構想については、[docs/kmp_cmp_training_design.md](./docs/kmp_cmp_training_design.md) を参照してください。
-
 ## 研修を始める前に
 
-**上流の研修用リポジトリ（例: `https://github.com/h-ideura/kmp-training`）を、そのまま clone して作業する想定ではありません。**  
+**上流の研修用リポジトリ（`https://github.com/ymm-oss/kmp-training`）を、そのまま clone して作業する想定ではありません。**  
 先に **ご自身の GitHub アカウント上にコピー** を作成し、**そちらを clone** して研修を進めてください。  
 組織から別の URL が案内されている場合は、そちらを上流リポジトリとして読み替えてください。
 
@@ -18,7 +14,7 @@
 
 上流リポジトリが GitHub の **Template repository** として公開されている場合は、この方法を使います（[Android 研修](https://github.com/ymm-oss/android-training-template) と同じ手順です）。
 
-1. ブラウザで上流リポジトリを開く（例: `https://github.com/h-ideura/kmp-training`）。
+1. ブラウザで上流リポジトリを開く（`https://github.com/ymm-oss/kmp-training`）。
 2. 画面上部の **Use this template** → **Create a new repository** を選ぶ。
 3. **Owner** に自分のアカウント（または指定の Organization）を選び、**Repository name** を入力する（例: `kmp-training-tanaka`）。
 4. **Visibility**（Public / Private）は組織の指示に従う。
@@ -31,13 +27,13 @@ GitHub CLI で作成する場合（上流が Template のとき）:
 
 ```bash
 gh repo create YOUR_REPO_NAME \
-  --template h-ideura/kmp-training \
+  --template ymm-oss/kmp-training \
   --public \
   --clone
 cd YOUR_REPO_NAME
 ```
 
-`--public` / `--private` は組織の指示に合わせて変更してください。`h-ideura/kmp-training` は組織が案内した上流の `owner/repo` に置き換えてください。
+`--public` / `--private` は組織の指示に合わせて変更してください。組織が別のリポジトリを案内している場合は、`ymm-oss/kmp-training` をそちらの `owner/repo` に置き換えてください。
 
 #### 方法 B: Fork する
 
@@ -50,7 +46,7 @@ cd YOUR_REPO_NAME
 GitHub CLI で Fork と clone をまとめて行う場合:
 
 ```bash
-gh repo fork https://github.com/h-ideura/kmp-training --clone=true
+gh repo fork https://github.com/ymm-oss/kmp-training --clone=true
 cd kmp-training
 ```
 
@@ -138,8 +134,9 @@ Issue #1 で、次の **どちらか一方** を選んで進めます（両方�
 > 環境構築の都合で、初期テンプレートは Android / iOS とも **Compose（CMP）の画面で起動**します。Native UI を選ぶ場合も、まずはそこでビルド・起動を確認し、**ネイティブ UI の実装は Issue #4 / #5 から** 本格的に行います。
 
 ## 推奨環境
-- macOS OSX 15.7.4 およびそれ以上
-- Android Studio Panda 4 | 2025.3.4 およびそれ以上
+- macOS 15.7.4 以上（iOS シミュレータ実行には macOS と Xcode 16 以上が必要）
+- Android Studio Panda 4 | 2025.3.4 以上（または IntelliJ IDEA 2025.2.2 以上）
+- **Kotlin Multiplatform IDE プラグイン**（IDE の Plugins からインストールし、Preflight Checks で環境を確認します）
 
 ## プロジェクト構成
 - `/composeApp`: **共有 KMP ライブラリ**（`commonMain` / `androidMain` / `iosMain` / `jvmMain`）。ロジック・UI・`expect`/`actual` を置く。

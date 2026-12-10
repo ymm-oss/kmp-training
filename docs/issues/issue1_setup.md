@@ -7,7 +7,7 @@ KMP (Kotlin Multiplatform) 開発を開始するための **環境構築** を�
 > 目的は **開発環境が整っていることの確認** です。UI を CMP（共通 Compose）で作るか Native UI にするかは Issue #4 以降の話です。  
 > 初期テンプレートは **Android / iOS とも Compose（CMP）の画面で起動** します。Issue #1 では **そのまま CMP で起動・確認** してください（Native UI を選ぶ予定の人も同様です）。
 
-用語がわからない場合は [用語集](../glossary.md) を参照してください。
+用語がわからない場合は [用語集](https://github.com/ymm-oss/kmp-training/blob/main/docs/glossary.md) を参照してください。
 
 ## この Issue で触れる概念
 - **ソースセット** (`commonMain` / `androidMain` / `iosMain`): KMP の中心となる仕組み。研修で**実装・編集するのは主に `composeApp` 内**です。
@@ -42,11 +42,12 @@ UI の作り方は次の **どちらか一方** だけを選びます（両方�
 | `server/` | 研修用 Mock API（起動のみ。実装は課題外） |
 
 ## 必要な環境
-- **macOS 推奨（必須に近い）**: iOS シミュレータの実行には macOS と Xcode が必要です。Windows のみの環境では Android までが対象になります。
-- Android Studio（推奨バージョンは [README](../../README.md) を参照）
+- **macOS 推奨（必須に近い）**: iOS シミュレータの実行には macOS と Xcode 16 以上が必要です。Windows のみの環境では Android までが対象になります。
+- Android Studio または IntelliJ IDEA（推奨バージョンは [README](https://github.com/ymm-oss/kmp-training/blob/main/README.md) を参照）
+- **Kotlin Multiplatform IDE プラグイン**（IDE の Plugins からインストール）
 
 ## 課題内容
-- [ ] `kdoctor` をインストール・実行し、環境に問題がないか確認する。
+- [ ] IDE に **Kotlin Multiplatform プラグイン** を導入し、**Preflight Checks** で環境に問題がないか確認する。
 - [ ] プロジェクトルートで `./gradlew :server:run` を実行し、Mock サーバーが起動することを確認する。
 - [ ] Android エミュレータでアプリを実行する。
 - [ ] iOS シミュレータでアプリを実行する（macOS + Xcode がある場合）。
@@ -55,18 +56,14 @@ UI の作り方は次の **どちらか一方** だけを選びます（両方�
 
 ## 手順
 
-### 1. kdoctor のインストールと実行
-```bash
-# macOS (Homebrew)
-brew install kdoctor
+### 1. Kotlin Multiplatform IDE プラグインの導入と Preflight Checks
+従来の `kdoctor` CLI は非推奨となり、現在は **Kotlin Multiplatform IDE プラグイン内蔵の Preflight Checks** で環境診断を行います。
 
-# または SDKMAN を使う場合
-sdk install kdoctor
+1. Android Studio（または IntelliJ IDEA）の **Settings / Preferences → Plugins** から **Kotlin Multiplatform** プラグインをインストールし、IDE を再起動する。
+2. 本リポジトリを IDE で開く。
+3. **Kotlin Multiplatform Environment（Preflight Checks）** の診断結果を確認し、警告・エラー（JDK・Android SDK・Xcode Command Line Tools 等）があれば案内に従って解消する。
 
-# 診断の実行
-kdoctor
-```
-表示された警告・エラーを解消してから次に進んでください。
+> K2 モードが有効である必要があります（最近の IDE では既定で有効です）。構文ハイライト等がおかしい場合は **Settings → Languages & Frameworks → Kotlin** で K2 モードが有効か確認してください。
 
 ### 2. Mock サーバーの起動（起動確認のみ・実装不要）
 研修用に同梱されている `server` を、別ターミナルで起動します。**`server/` 配下のコードを読んだり変更したりする必要はありません。**
@@ -93,7 +90,7 @@ kdoctor
 1. `iosApp/iosApp.xcodeproj`（または `.xcworkspace`）を Xcode で開く。
 2. シミュレータを選び **Run** する。
 
-> 初回ビルドは CocoaPods / SPM の解決で **数分かかる** ことがあります。
+> 初回ビルドは Kotlin/Native コンパイラと共有 Framework（`embedAndSignAppleFrameworkForXcode`）の生成で **数分かかる** ことがあります。
 
 ### 5. `commonMain` の変更が両プラットフォームに反映されるか確認
 
@@ -103,8 +100,8 @@ kdoctor
 - `Greeting` は内部で `getPlatform()`（`expect` / `actual`）を使っています。プラットフォーム名の表示が OS ごとに異なるのは正常です。
 
 ## ヒント
-- **kdoctor**: [Kotlin Multiplatform Wizard](https://kmp.jetbrains.com/) でも推奨されている診断ツールです。
-- **iOS 実行の注意**: CocoaPods または Swift Package Manager (SPM) の設定により、初回ビルドには時間がかかる場合があります。
+- **Preflight Checks**: [Kotlin Multiplatform 環境構築ガイド](https://kotlinlang.org/docs/multiplatform/quickstart.html) でも推奨されている IDE 内蔵の診断機能です。
+- **iOS 実行の注意**: 初回は Kotlin/Native の依存取得と Framework ビルドに時間がかかりますが、2 回目以降はキャッシュが効いて速くなります。
 
 ## 完了条件
 - Android / iOS 両方で、**CMP（Compose）の初期画面**が起動していること（iOS は macOS + Xcode がある場合）。
