@@ -102,7 +102,7 @@ logState(_uiState.value)
 2. `composeApp/src/commonTest/` にテストを追加する。
 
 > **重要（`Dispatchers.setMain` と `advanceUntilIdle()`）**  
-> `viewModelScope` はデフォルトで `Dispatchers.Main` を使います。`jvmTest` にはメインスレッドの Looper が無いため、`@BeforeTest` / `@AfterTest` で `Dispatchers.setMain` / `Dispatchers.resetMain` を行い、非同期処理の完了を `advanceUntilIdle()` で待つ必要があります。
+> `viewModelScope` はデフォルトで `Dispatchers.Main` を使います。Android ホストテスト（`testAndroidHostTest`）にはメインスレッドの Looper が無いため、`@BeforeTest` / `@AfterTest` で `Dispatchers.setMain` / `Dispatchers.resetMain` を行い、非同期処理の完了を `advanceUntilIdle()` で待つ必要があります。
 
 ```kotlin
 import kotlinx.coroutines.Dispatchers
@@ -160,7 +160,7 @@ class WeatherViewModelTest {
 テスト実行例:
 
 ```bash
-./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest
+./gradlew :composeApp:testAndroidHostTest
 ```
 
 ## ヒント
