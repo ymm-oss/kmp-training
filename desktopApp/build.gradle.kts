@@ -17,7 +17,8 @@ kotlin {
 
 dependencies {
     implementation(projects.composeApp)
-    implementation(compose.desktop.currentOs)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
     implementation(libs.kotlinx.coroutinesSwing)
 }
 

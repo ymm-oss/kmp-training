@@ -1,4 +1,4 @@
-# Issue #7 拡張: dev / prod 相当の切り替えと Fake 実装
+# Issue #10: DI 拡張 — dev / prod 相当の切り替えと Fake 実装
 
 > **注意**: ここで紹介するやり方は一例です。他のやり方でも完了条件を達成すれば、この課題は完了とみなして構いません。
 
@@ -83,7 +83,7 @@ isProd=false
 
 ```toml
 [versions]
-buildkonfig = "0.17.1"
+buildkonfig = "0.24.1"
 
 [libraries]
 # （既存の libraries に追加）
@@ -91,6 +91,8 @@ buildkonfig = "0.17.1"
 [plugins]
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 ```
+
+> AGP 9 / Gradle 9 環境では `0.21.0` 以上（推奨: `0.24.1`）が必要です。`0.17.x` 等の旧バージョンはビルドエラーになります。
 
 **`composeApp/build.gradle.kts`（例）**
 

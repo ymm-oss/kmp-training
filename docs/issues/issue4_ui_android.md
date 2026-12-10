@@ -72,7 +72,8 @@ Issue #3 では学習のため **最小限の UiState を指定** しました�
 - [ ] **`androidApp`** の実行構成で、画面が正しく表示されることを確認する。
 
 ### ルート: Native UI
-- [ ] `composeApp/src/androidMain/` で Jetpack Compose を使って画面を実装する。
+- [ ] `androidApp/src/main/kotlin/` または `composeApp/src/androidMain/` で Jetpack Compose を使って画面を実装する。
+- [ ] `androidApp/src/main/kotlin/org/example/kmp/training/MainActivity.kt` の `setContent { ... }` で、初期テンプレートの `App()` の代わりに作成した Android 向け画面を表示する。
 - [ ] 共通の ViewModel と、前半で設計した `WeatherUiState` を使用して状態を表示する。
 
 ### 後半の要件（どちらのルートでも共通）

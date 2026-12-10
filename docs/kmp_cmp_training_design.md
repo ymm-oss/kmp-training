@@ -34,15 +34,16 @@
 
 | Issue | タイトル | 必須/任意 | 内容 | 詳細リンク |
 | :--- | :--- | :--- | :--- | :--- |
-| #1 | 環境構築と Hello World | 必須 | KDoctor の実行、ビルド確認。 | [詳細](./issues/issue1_setup.md) |
+| #1 | 環境構築とプロジェクト構造の理解 | 必須 | KMP IDE プラグインの Preflight Checks、ビルド確認。 | [詳細](./issues/issue1_setup.md) |
 | #2 | Ktor による API クライアント実装 | 必須 | 共通の通信ロジックを実装。 | [詳細](./issues/issue2_network.md) |
 | #3 | ViewModel と状態管理 | 必須 | `androidx.lifecycle.ViewModel` を用いた管理。 | [詳細](./issues/issue3_viewmodel.md) |
 | #4 | **UI の構築 (Android)** | 必須 | Android 側での画面実装（CMP または Jetpack Compose）。 | [詳細](./issues/issue4_ui_android.md) |
 | #5 | **UI の構築 (iOS)** | 必須 | iOS 側での画面実装（CMP または SwiftUI）。 | [詳細](./issues/issue5_ui_ios.md) |
 | #6 | expect / actual の利用 | 必須 | プラットフォーム固有 API の呼び出し。 | [詳細](./issues/issue6_expect_actual.md) |
-| #7 | DI 実装と抽象化 (Koin / Metro) | 任意 | DI による実装の差し替えと Fake 実装。 | [詳細](./issues/issue7_di.md) |
+| #7 | DI 実装と抽象化 (Koin / Metro) | 任意 | DI による実装の差し替えと疎結合化。 | [詳細](./issues/issue7_di.md) |
 | #8 | 登録地点の永続化 | 任意 | 地点情報のみ Room 保存、再起動後に API で天気表示。 | [詳細](./issues/issue8_persistence.md) |
 | #9 | ユニットテスト | 任意 | `kotlin.test` を用いたテスト。 | [詳細](./issues/issue9_test.md) |
+| #10 | DI 拡張: dev / prod 相当の切り替えと Fake 実装 | 任意 | BuildKonfig / sourceSets による Real / Fake 切り替え。 | [詳細](./issues/issue10_di_extension_dev_prod.md) |
 
 ---
 

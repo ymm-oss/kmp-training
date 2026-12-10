@@ -21,7 +21,7 @@ Issue #3 では **画面デザインはまだ決めません**。ViewModel と�
 - 天気取得に使う **緯度・経度は固定値でよい**（例: 東京 `35.68`, `139.76`）。現在地は Issue #6 で対応します。
 
 ## 課題内容
-- [ ] `androidx.lifecycle:lifecycle-viewmodel`（KMP 対応版）を `composeApp` に導入する。
+- [ ] `composeApp/build.gradle.kts` で `androidx.lifecycle`（KMP 公式版 2.11.x、`libs.androidx.lifecycle.viewmodelCompose`）が導入されていることを確認する（Native UI で Swift から ViewModel を直接公開したい場合は `api(...)` の利用も検討）。
 - [ ] 次の **`WeatherUiState` を `commonMain` に定義する**（型名・分岐は変更しない）。
 - [ ] 共通の `WeatherViewModel` を作成し、Issue #2 の Repository を呼び出して `StateFlow<WeatherUiState>` を更新する。
 
@@ -72,7 +72,7 @@ LaunchedEffect(Unit) {
 }
 ```
 
-> `WeatherViewModel` / `WeatherRepository` のコンストラクタは、自分の実装に合わせてください。Issue #4 前後でこの仮コードは削除して構いません。
+> `WeatherViewModel` / `WeatherRepository` のコンストラクタは、自分の実装に合わせてください。この仮コードでは毎回インスタンスを生成するため画面回転時の保持は確認できません（ライフサイクルに紐づく保持は Issue #4 で `viewModel { ... }` を使って確認します）。Issue #4 前後でこの仮コードは削除して構いません。
 
 2. ViewModel 内で `uiState` が変わるたびにログを出す。
 
@@ -96,13 +96,24 @@ logState(_uiState.value)
 
 ### 任意: テストで確認する
 
-ネットワークを使わず、**手書きの Fake Repository** を ViewModel に渡して `commonTest` で状態遷移を検証できます（`commonTest` 内に Fake を定義するか、Issue #7 拡張と組み合わせる）。
+ネットワークを使わず、**手書きの Fake Repository** を ViewModel に渡して `commonTest` で状態遷移を検証できます（`commonTest` 内に Fake を定義するか、Issue #10（DI 拡張）と組み合わせる）。
 
-1. `commonTest` に `kotlinx-coroutines-test` があることを確認する（無ければ `libs.versions.toml` と `commonTest.dependencies` に追加）。
+1. `composeApp/build.gradle.kts` の `commonTest.dependencies` に `implementation(libs.kotlinx.coroutines.test)` を追加する（`libs.versions.toml` には定義済み）。
 2. `composeApp/src/commonTest/` にテストを追加する。
 
+> **重要（`Dispatchers.setMain` と `advanceUntilIdle()`）**  
+> `viewModelScope` はデフォルトで `Dispatchers.Main` を使います。`jvmTest` にはメインスレッドの Looper が無いため、`@BeforeTest` / `@AfterTest` で `Dispatchers.setMain` / `Dispatchers.resetMain` を行い、非同期処理の完了を `advanceUntilIdle()` で待つ必要があります。
+
 ```kotlin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -118,12 +129,25 @@ private class FakeWeatherRepository : WeatherRepository {
   }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WeatherViewModelTest {
+  private val testDispatcher = StandardTestDispatcher()
+
+  @BeforeTest
+  fun setUp() {
+    Dispatchers.setMain(testDispatcher)
+  }
+
+  @AfterTest
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
 
   @Test
-  fun `取得成功時に Success になる`() = runTest {
+  fun `取得成功時に Success になる`() = runTest(testDispatcher) {
     val viewModel = WeatherViewModel(FakeWeatherRepository())
     viewModel.loadWeather(35.68, 139.76)
+    advanceUntilIdle()
     assertTrue(viewModel.uiState.value is WeatherUiState.Success)
   }
 }
@@ -131,7 +155,7 @@ class WeatherViewModelTest {
 
 > `WeatherRepository` / `WeatherResponse` の名前は、Issue #2 で定義した型に合わせてください。
 
-> `WeatherRepository` が interface でない場合は、まず interface 化するか、テスト用に Fake 可能な形にリファクタしてください（Issue #7 / #7 拡張で本格化しても構いません）。
+> `WeatherRepository` が interface でない場合は、まず interface 化するか、テスト用に Fake 可能な形にリファクタしてください（Issue #7 / #10 で本格化しても構いません）。
 
 テスト実行例:
 
