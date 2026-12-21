@@ -135,7 +135,7 @@ Issue #1 で、次の **どちらか一方** を選んで進めます（両方�
 
 ## 推奨環境
 - macOS 15.7.4 以上（iOS シミュレータ実行には macOS と Xcode 16 以上が必要）
-- Android Studio Panda 4 | 2025.3.4 以上（または IntelliJ IDEA 2025.2.2 以上）
+- Android Studio Rabbit 2 | 2026.2.2 以上（AGP 9.5 系対応。または IntelliJ IDEA 2025.2.2 以上）
 - **Kotlin Multiplatform IDE プラグイン**（IDE の Plugins からインストールし、Preflight Checks で環境を確認します）
 
 ## プロジェクト構成
