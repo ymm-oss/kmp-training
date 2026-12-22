@@ -60,6 +60,21 @@ docs/issues/kmp/issue4_ui_android.md
 | `issue7_di.md` | Koin 導入、interface + Real、疎結合（Fake / `isProd` なし） |
 | `issue10_di_extension_dev_prod.md` | Fake、`isProd` による Real/Fake 切り替え（Koin: BuildKonfig、Metro: sourceSets） |
 
+## 発展課題（Issue #11〜#17・テーマ選択式・未レビュー）
+
+本編（Issue #1〜#10）を終えた受講者や実務導入を控えたチーム向けに、興味のあるテーマを選んで取り組める発展課題を用意しています。  
+いずれも **未レビュー** のため、各ファイル冒頭に注意書きを記載しています。基本方針として Android / iOS の 2 ターゲットを前提とし、Issue #17 のみ高速 UI テスト目的で `jvm()` ターゲットを後から追加する構成です。
+
+| ファイル | タイトル | 主なテーマ |
+| :--- | :--- | :--- |
+| `issue11_navigation.md` | Issue #11: マルチ画面と Navigation（詳細画面・複数地点管理） | 型安全ルート、`NavHost`、一覧→詳細遷移 |
+| `issue12_compose_resources.md` | Issue #12: Compose Resources・多言語対応・天候アイコン | `strings.xml`（日/英）、書式付き文字列、Vector Drawable |
+| `issue13_offline_cache_datastore.md` | Issue #13: オフラインキャッシュ戦略 & DataStore KMP | TTL 付きキャッシュ、オフラインフォールバック、Preferences DataStore |
+| `issue14_ios_interop_skie_swift_export.md` | Issue #14: iOS 連携実践（SKIE / Swift Export） | SKIE による `for await` / `switch onEnum`、Swift Export 比較 |
+| `issue15_production_api_resilience.md` | Issue #15: 本番 API 連携・リトライ/タイムアウト・API キー管理 | 公開 API、`HttpTimeout`/`HttpRequestRetry`、`local.properties` + BuildKonfig |
+| `issue16_ci_and_advanced_testing.md` | Issue #16: CI（GitHub Actions）とテスト拡充 | Turbine による `StateFlow` テスト、Android / iOS CI |
+| `issue17_jvm_compose_ui_test.md` | Issue #17: JVM ターゲット追加と Compose UI テスト | テスト用 `jvm()` 追加、`jvmMain` 最小スタブ、`runComposeUiTest` |
+
 ## Issue 本文の先頭行
 
 1 行目は `# Issue #N: タイトル` 形式。Import / Update 時に GitHub Issue のタイトルになり、**本文からは除外**されます。
