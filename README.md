@@ -139,9 +139,8 @@ Issue #1 で、次の **どちらか一方** を選んで進めます（両方�
 - **Kotlin Multiplatform IDE プラグイン**（IDE の Plugins からインストールし、Preflight Checks で環境を確認します）
 
 ## プロジェクト構成
-- `/composeApp`: **共有 KMP ライブラリ**（`commonMain` / `androidMain` / `iosMain` / `jvmMain`）。ロジック・UI・`expect`/`actual` を置く。
+- `/composeApp`: **共有 KMP ライブラリ**（`commonMain` / `androidMain` / `iosMain`）。ロジック・UI・`expect`/`actual` を置く。
 - `/androidApp`: Android アプリのエントリポイント（`MainActivity` など）。
-- `/desktopApp`: デスクトップ（JVM）アプリのエントリポイント（`main()`）。
 - `/iosApp`: iOS アプリのエントリポイント（Swift / SwiftUI）。Kotlin 側は `composeApp` の `MainViewController` を呼び出す。
 - `/server`: 研修用の Mock 天気 API（ローカル起動）。
 
@@ -159,16 +158,10 @@ clone した自分用リポジトリのルートで実行します。
 
 Android Studio の実行構成は **`androidApp`** を選んでください。
 
-### デスクトップ（JVM）
-
-```bash
-./gradlew :desktopApp:run
-```
-
 ### 共通テスト（`commonTest`）
 
 ```bash
-./gradlew :composeApp:jvmTest
+./gradlew :composeApp:testAndroidHostTest
 ```
 
 ### iOS アプリ

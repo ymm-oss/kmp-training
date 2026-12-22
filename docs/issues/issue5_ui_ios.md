@@ -45,42 +45,84 @@ Issue #3 の `uiState` は Kotlin の **`StateFlow<WeatherUiState>`** です。i
 - Swift（`iosApp`）は `MainViewController` を載せる **入れ物** だけです。`ContentView` → `ComposeView` → `MainViewController()` の構成のまま進めて構いません。
 - **iOS ネイティブコードで `StateFlow` を collect する必要はありません。**
 
-### ルート: Native UI — **Kotlin 側で collect し、Swift へ渡す**
+### ルート: Native UI — **Kotlin 側で collect し、Swift へ渡す（SKIE なし・標準 KMP 出力）**
 
-`StateFlow` は Swift から **そのままでは購読しづらい** ため、次のいずれかでつなぎます。研修では **① を推奨** します（SKIE なしで進められるため）。
+`StateFlow` は Swift からそのまま購読しづらいため、`iosMain` に **購読用のヘルパー関数** を 1 つ用意して SwiftUI 側へコールバックで渡します（追加ツールなしで動作します）。
 
-| 方式 | 概要 | 研修での位置づけ |
-| :--- | :--- | :--- |
-| **① `iosMain` で購読 → Swift にコールバック** | Kotlin の `iosMain` で `uiState.collect { ... }` し、更新のたびに Swift 側のクロージャ／リスナーを呼ぶ | **推奨** |
-| **② SKIE** | `StateFlow` が Swift の `AsyncSequence` になり、`for await` 等で扱える | 任意（導入・設定が増える） |
-| **③ Swift から都度 getter だけ呼ぶ** | `loadWeather()` 後にスナップショットを 1 回取得するだけ | 再試行・Loading の確認が弱いので非推奨 |
-
-**① のイメージ（Kotlin `iosMain`）**
+**1. Kotlin 側（`composeApp/src/iosMain/kotlin/org/example/kmp/training/WeatherViewModelIos.kt` にコピペ）**
 
 ```kotlin
-// 例: Swift から渡したコールバックへ最新の UiState を渡す
-fun WeatherViewModel.observeUiState(onUpdate: (WeatherUiState) -> Unit): () -> Unit {
+package org.example.kmp.training
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+fun WeatherViewModel.observeUiState(
+    onUpdate: (WeatherUiState) -> Unit,
+): () -> Unit {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    val job = scope.launch {
+    scope.launch {
         uiState.collect { onUpdate(it) }
     }
-    return { job.cancel() }  // Swift の onDisappear 等で呼ぶ
+    return { scope.cancel() }
 }
 ```
 
-**SwiftUI 側（イメージ）**
+**2. SwiftUI 側（イメージ・そのまま参考にできます）**
+
+標準の KMP 出力では、Kotlin の `sealed interface WeatherUiState` は Swift の `enum` にはならず、プロトコルと各サブクラス（`WeatherUiStateLoading.shared` / `WeatherUiStateSuccess` / `WeatherUiStateError`）として公開されます。そのため、Swift 側では `is` / `as?` で分岐します。
 
 ```swift
-@State private var uiState: WeatherUiState = .loading  // 生成される KMP 型名に合わせる
-let cancel = viewModel.observeUiState { state in
-    uiState = state
+import SwiftUI
+import ComposeApp
+
+struct WeatherView: View {
+    private let viewModel: WeatherViewModel
+    @State private var uiState: any WeatherUiState = WeatherUiStateLoading.shared
+    @State private var cancelObserving: (() -> Void)?
+
+    var body: some View {
+        Group {
+            if uiState is WeatherUiStateLoading {
+                ProgressView("読み込み中...")
+            } else if let success = uiState as? WeatherUiStateSuccess {
+                // Issue #4 で設計した success のプロパティを表示
+                Text(success.weather.location)
+            } else if let error = uiState as? WeatherUiStateError {
+                VStack(spacing: 12) {
+                    Text(error.message)
+                    Button("再試行") {
+                        viewModel.loadWeather(lat: 35.68, lon: 139.76)
+                    }
+                }
+            }
+        }
+        .onAppear {
+            cancelObserving = viewModel.observeUiState { state in
+                uiState = state
+            }
+            viewModel.loadWeather(lat: 35.68, lon: 139.76)
+        }
+        .onDisappear {
+            cancelObserving?()
+            cancelObserving = nil
+        }
+    }
 }
-// onDisappear { cancel() }
 ```
 
-> 実際の関数名・型名・エクスポート方法は、プロジェクトの Kotlin/Native 設定に合わせて調整してください。まず `loadWeather()` だけ Swift から呼び、通信できることを確認してから `observeUiState` を繋ぐと安全です。
+> まず `loadWeather()` だけ Swift から呼び、通信できることを確認してから `observeUiState` を繋ぐと安全です。
 
-**② SKIE** を使う場合は [SKIE](https://skie.touchlab.co/) のドキュメントに従い、`StateFlow` を Swift 側で `async` として購読します。本リポジトリのテンプレートには **同梱していません**。
+<details>
+<summary>補足: ViewModel の公開設定と SKIE について（任意・読まなくても進められます）</summary>
+
+- **ViewModel の基底クラスのメソッドも Swift から参照したい場合**: `composeApp/build.gradle.kts` の `commonMain.dependencies` で `implementation(libs.androidx.lifecycle.viewmodelCompose)` を `api(...)` にし、必要に応じて `iosTarget.binaries.framework { export(...) }` を設定します（`loadWeather` や `observeUiState` だけ呼ぶ場合は変更不要です）。
+- **SKIE（発展）**: [SKIE](https://skie.touchlab.co/) を導入すると、Kotlin の `sealed interface` を Swift の `enum` として `switch` 分岐でき、`StateFlow` も `for await` で購読できるようになります。設定が増えるため本研修のテンプレートには同梱していません。
+
+</details>
 
 ## ヒント
 

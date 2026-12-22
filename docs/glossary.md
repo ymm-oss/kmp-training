@@ -8,7 +8,6 @@ Android / Kotlin 未経験でも読めるよう、研修 Issue で出てくる�
 | **androidMain / iosMain** | 各 OS 専用の Kotlin コード。`expect` の `actual` 実装などを置く。 |
 | **composeApp** | 本リポジトリの **共有 KMP モジュール**（`commonMain` のロジック・UI、各 OS 向け `actual` など）。 |
 | **androidApp** | Android アプリの **エントリポイント** モジュール（`MainActivity` など）。`composeApp` に依存して起動する。 |
-| **desktopApp** | デスクトップ（JVM）アプリの **エントリポイント** モジュール（`main()`）。`composeApp` に依存して起動する。 |
 | **iosApp** | iOS アプリの **エントリポイント**（Xcode プロジェクト）。Kotlin 側は `composeApp` の Framework を呼び出す。 |
 | **ViewModel** | 画面用の状態と操作を保持するクラス。UI から直接 API を呼ばず、ViewModel 経由にする。 |
 | **UI State** | 画面が今どの段階か（読み込み中・成功・エラーなど）を表す型。 |

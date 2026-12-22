@@ -16,7 +16,7 @@
 Issue #10（DI 拡張）未実施の場合は、テスト用の手動 Fake を `commonTest` 内に定義して構いません。
 
 > **重要（`Dispatchers.setMain` と `advanceUntilIdle()`）**  
-> `viewModelScope` はデフォルトで `Dispatchers.Main` を使用します。`jvmTest` にはメインスレッドの Looper が無いため、`@BeforeTest` / `@AfterTest` で `Dispatchers.setMain` / `Dispatchers.resetMain` を行い、`advanceUntilIdle()` でコルーチン完了を待ってからアサートしてください。
+> `viewModelScope` はデフォルトで `Dispatchers.Main` を使用します。Android ホストテスト（`testAndroidHostTest`）にはメインスレッドの Looper が無いため、`@BeforeTest` / `@AfterTest` で `Dispatchers.setMain` / `Dispatchers.resetMain` を行い、`advanceUntilIdle()` でコルーチン完了を待ってからアサートしてください。
 
 ```kotlin
 import kotlinx.coroutines.Dispatchers
@@ -60,10 +60,10 @@ class WeatherViewModelTest {
 ```
 
 ## コマンド
-- **共通ロジック（`commonTest`）**: `./gradlew :composeApp:cleanJvmTest :composeApp:jvmTest`
-- **全ターゲットのテスト**: `./gradlew :composeApp:cleanAllTests :composeApp:allTests`（JVM + iOS など。時間がかかります）
+- **共通ロジック（`commonTest`）**: `./gradlew :composeApp:testAndroidHostTest`（キャッシュを無視して再実行する場合は `--rerun-tasks` を付与）
+- **全ターゲットのテスト**: `./gradlew :composeApp:allTests`（Android ホストテスト + iOS など。macOS 以外では iOS テストはスキップされます）
 
-> AGP 9 移行後、`testDebugUnitTest` は使えません。`commonTest` のテストは **`jvmTest`** で実行してください。`./gradlew :composeApp:tasks --group=verification` で利用可能なタスクを確認できます。
+> AGP 9 の `com.android.kotlin.multiplatform.library` では `testDebugUnitTest` は使えません。`composeApp/build.gradle.kts` の `withHostTest {}` により有効化されている **`testAndroidHostTest`** で実行してください。`./gradlew :composeApp:tasks --group=verification` で利用可能なタスクを確認できます。
 
 ## ヒント
 - **Mock ライブラリ**: KMP では JVM 向け Mockito がそのまま使えないことが多いです。研修では **手動 Fake**（Issue #10 または `commonTest` 内定義）を推奨します。
